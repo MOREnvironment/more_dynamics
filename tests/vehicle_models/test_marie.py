@@ -254,7 +254,8 @@ def test_the_part_sets_every_value_its_plugins_read_unset(part):
     """The part gives every unset parameter of the four plugin types itself (a named part holds its numbers)."""
     from more_transformations.more_casadi_transformations import is_unset
     data, p = DATA[part], vc.plugins()
-    unread = {"SubmergedRestoring": {"buoyancy"}, "Fin": {"lift_slope", "time_constant", "max_rate"}}
+    unread = {"BemHullLoads": {"lift_stall_angle", "lift_stall_width"},  # read only with lift_stall_law smoothstep
+              "SubmergedRestoring": {"buoyancy"}, "Fin": {"lift_slope", "time_constant", "max_rate"}}
     for group, cls in (("vehicle", p.SubmergedBemAuv), ("hydrostatics", p.SubmergedRestoring),
                        ("hydrodynamics", p.BemHullLoads), ("fin_common", p.Fin)):
         given = set(data.values(group)) | ({"fin_position", "lift_axis"} if group == "fin_common" else set())

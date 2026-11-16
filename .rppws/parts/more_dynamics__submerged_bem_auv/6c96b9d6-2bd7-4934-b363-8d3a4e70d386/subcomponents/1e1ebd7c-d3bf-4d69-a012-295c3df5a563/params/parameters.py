@@ -12,6 +12,9 @@ class ComponentParameters:
     p_factor = 0.7  # MGM plant.yaml:34
     c_d = 0.42  # MGM plant.yaml:35
     e_oswald = 0.3  # MGM plant.yaml:36
+    lift_stall_law = 'smoothstep'  # MGM plant.yaml:37
+    lift_stall_angle = 0.3490658503988659  # rad, 20 deg, MGM plant.yaml:38
+    lift_stall_width = 0.3490658503988659  # rad, 20 deg, MGM plant.yaml:39
     cross_flow_model = 'cylinder'  # MGM plant.yaml:41
     smooth_speed = True  # plugin default, no MGM counterpart
     smooth_speed_epsilon = 1e-09  # plugin default, no MGM counterpart

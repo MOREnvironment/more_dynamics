@@ -20,6 +20,14 @@ Equations (keys in References):
 * lift and drag of the hull as a slender wing of span ``height``: ``S = p_factor L H``, ``C_D0 = c_d pi (H/2)^2 / S``,
   ``alpha = atan2(w_r, u_r)``, the Oswald factor ``e_oswald`` (``models/lift_drag/lift_drag.py``, the
   sources cited there);
+* the lift stall (``lift_stall_law = "smoothstep"``, off by default with ``"none"``): beyond ``lift_stall_angle`` the lift
+  and induced drag of the wing law give way to the axial parasitic drag alone, ``tau_ld = (1 - sigma) tau_wing + sigma
+  tau_axial`` with ``tau_axial = [-1/2 rho S C_D0 u_r |u_r|, 0, 0, 0, 0, 0]``, ``sigma = 3 t^2 - 2 t^3``, ``t = clip((|alpha|
+  - lift_stall_angle) / lift_stall_width, 0, 1)`` (zero slope at both ends, so the wing law is exact below the stall
+  angle; Beard and McLain 2012, eqs. 4.10-4.11, blend with a sigmoid, the smoothstep is used so that the small-angle force
+  is unchanged); MGM `dynamics/plant/rigid_body_6dof/submerged_bem/submerged_bem.py:158-160`,
+  `dynamics/plant/matrices/hydrodynamics.py:109-126` (``stall_blend``, ``force_axial_drag``) @ e86985cd, parameter
+  validation `submerged_bem.py:91-95`; angle and width in rad;
 * the cross-flow strips (Fossen 2011, eqs. 6.91-6.92, p. 127): the 2-D section drag of a circular cylinder at the
   Reynolds number of the section breadth (``cross_flow_model = "cylinder"``) or Hoerner's rectangle (``"hoerner"``).
 
@@ -36,6 +44,8 @@ References
 ----------
 [Fossen 2011] Fossen, T. I. (2011). Handbook of Marine Craft Hydrodynamics and Motion Control. Wiley. Eqs. 3.24, 3.27,
     pp. 49-50; eqs. 6.91-6.92, p. 127.
+[Beard 2012] Beard, R. W. and McLain, T. W. (2012). Small Unmanned Aircraft: Theory and Practice. Princeton University
+    Press. Eqs. 4.10-4.11 (the stall blend of a wing law with another form; as cited by MGM, not read here).
 [Fossen 2025] Fossen, T. I. (2025). Maneuvering coefficient estimation from frequency-dependent added mass and damping:
     a power-based approach. Ocean Engineering 341:122494 (the viscous damping; not read, not on disk).
 
@@ -57,6 +67,7 @@ from more_dynamics.models.cross_flow.cross_flow_strip import (
 from more_dynamics.models.damping.hydrodynamic_load_parts import (
     HULL_PARASITIC_DRAG_PARAMETERS, HULL_PLANFORM_PARAMETERS, hull_lift_drag, hull_lift_drag_parameters,
     hull_parasitic_drag, hull_planform_area)
+from more_dynamics.models.lift_drag.lift_drag import _angle_of_attack
 from more_dynamics.models.frequency_reduction.viscous_damping import (
     SUBMERGED_VISCOUS_DAMPING_PARAMETERS, move_to_table_reference, scaled_table_damping, submerged_viscous_damping)
 from more_dynamics.plugins.shared.payload_io import PayloadBuilder, read_declared, refuses_unset
@@ -65,9 +76,16 @@ from more_dynamics.plugins.shared.vehicle_graph import CompositionError
 CROSS_FLOW_MODELS = {"cylinder": cross_flow_strip_circular_cylinder_reynolds,
                      "hoerner": cross_flow_strip_rectangular_section_hoerner}
 HEAVE_STIFFNESS_TOLERANCE = 1e-10      # G33 below this (relative to max(1, |G|_F)) is an unrestrained heave
+LIFT_STALL_LAWS = ("none", "smoothstep")
 SPEED_FACTOR_PARAMETERS = (
     Parameter("kappa_456", (3, 1), "s/rad", "quadratic factors of the roll, pitch and yaw damping", 0.0),
     Parameter("surge_damping_blend", (1, 1), "s/m", "exponent k_u of the surge damping D_11 exp(-k_u |u_r|)", 0.0),
+)
+LIFT_STALL_PARAMETERS = (
+    Parameter("lift_stall_angle", (1, 1), "rad", "angle of attack up to which the hull lift is the wing law", 0.0,
+              minimum_exclusive=True),
+    Parameter("lift_stall_width", (1, 1), "rad", "width of the blend from the wing law to the axial drag", 0.0,
+              minimum_exclusive=True),
 )
 LIFT_DRAG_OWN = (
     Parameter("p_factor", (1, 1), "1", "planform area factor, S = p_factor length height", 0.0, 1.0,
@@ -95,11 +113,15 @@ class BemHullLoads(HydrodynamicsModel):
         ParameterDescription("c_d", unset()),  # frontal drag coefficient, C_D0 = c_d pi (height/2)^2 / S
         ParameterDescription("e_oswald", unset()),  # Oswald efficiency of the induced drag
         ParameterDescription("cross_flow_model", "cylinder"),  # 2-D section drag of the strips: "cylinder" or "hoerner"
+        ParameterDescription("lift_stall_law", "none"),  # hull lift beyond the linear range: "none" or "smoothstep" (MGM submerged_bem.py:158-160)
+        ParameterDescription("lift_stall_angle", unset()),  # rad, angle of attack up to which the wing law holds (read when smoothstep)
+        ParameterDescription("lift_stall_width", unset()),  # rad, width of the blend to the axial drag (read when smoothstep)
         ParameterDescription("smooth_speed", True),  # numerical guard, finite Jacobian at rest (models/lift_drag)
         ParameterDescription("smooth_speed_epsilon", 1e-09),  # m/s, numerical regularisation of the guard
     ]
 
     def __init__(self) -> None:
+        self._stall = self._epsilon = None
         self._viscous = self._scaled = self._lift_drag = self._planform = self._drag = self._cross_flow = None
 
     @refuses_unset
@@ -107,7 +129,19 @@ class BemHullLoads(HydrodynamicsModel):
         model = context.get_parameter("cross_flow_model")
         if model not in CROSS_FLOW_MODELS:
             raise ValueError(f"BemHullLoads: cross_flow_model must be one of {sorted(CROSS_FLOW_MODELS)}, got {model!r}")
+        law = context.get_parameter("lift_stall_law")
+        if law not in LIFT_STALL_LAWS:
+            raise ValueError(f"BemHullLoads: lift_stall_law must be one of {LIFT_STALL_LAWS}, got {law!r}")
+        self._stall = None
+        if law == "smoothstep":
+            given = read_declared(context, LIFT_STALL_PARAMETERS)
+            angle, width = (float(np.asarray(given[n]).reshape(-1)[0]) for n in ("lift_stall_angle", "lift_stall_width"))
+            if not (angle > 0.0 and width > 0.0 and angle + width <= 0.5 * np.pi):  # MGM submerged_bem.py:93-95
+                raise ValueError("BemHullLoads: lift_stall_angle and lift_stall_width must be positive and end at or "
+                                 "before 90 degrees (rad)")
+            self._stall = (angle, width)
         smooth = context.get_parameter("smooth_speed")
+        self._epsilon = float(context.get_parameter("smooth_speed_epsilon")) if smooth else None
         self._viscous = freeze(submerged_viscous_damping(), SUBMERGED_VISCOUS_DAMPING_PARAMETERS,
                                read_declared(context, SUBMERGED_VISCOUS_DAMPING_PARAMETERS))
         self._scaled = freeze(scaled_table_damping(), SPEED_FACTOR_PARAMETERS,
@@ -161,6 +195,14 @@ class BemHullLoads(HydrodynamicsModel):
         drag = io.call(self._drag, given={"planform_area": planform})["parasitic_drag_coefficient"]
         lift_drag = io.call(self._lift_drag, given={"planform_area": planform,
                                                     "parasitic_drag_coefficient": drag})["tau"]
+        if self._stall is not None:  # MGM submerged_bem.py:158-160: beyond the stall angle the wing law gives way to the axial drag
+            angle, width = self._stall
+            u_r = nu_r[0]
+            alpha = _angle_of_attack(nu_r, self._epsilon)
+            t = ca.fmin(ca.fmax((ca.fabs(alpha) - angle) / width, 0.0), 1.0)
+            sigma = t * t * (3.0 - 2.0 * t)  # hydrodynamics.py:117-118
+            axial = ca.vertcat(-0.5 * io.input("water_density", (1, 1)) * planform * drag * u_r * ca.fabs(u_r), 0.0, 0.0, 0.0, 0.0, 0.0)  # hydrodynamics.py:125
+            lift_drag = (1.0 - sigma) * lift_drag + sigma * axial
         cross_flow = io.call(self._cross_flow, rename={"beam": "section_beam"})["tau"]
         io.output("hydrodynamic_force", damping_force + lift_drag + cross_flow,
                   "signed generalized force added by the vehicle, BODY")

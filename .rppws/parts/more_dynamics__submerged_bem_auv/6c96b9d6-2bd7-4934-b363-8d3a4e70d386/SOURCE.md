@@ -4,7 +4,7 @@ A named part of `more_dynamics::SubmergedBemAuv` (fully submerged hull with tabu
 (NTNU LAUV). **Every number is MGM's**, not MSS's (owner rule 2026-11-13: the check chain is MSS -> MGM -> RPP; this part
 matches MGM): `more_generic_models/config/vehicles/LAUV_Marie/{plant,actuators}.yaml` and `config/globals.yaml` at MGM
 `develop` e86985cd (read only). The table below gives each parameter, its value and the MGM file and line; a script read the
-saved part with rpp's own parameter loader and asserted each row equal to the MGM value (89 rows, all equal).
+saved part with rpp's own parameter loader and asserted each row equal to the MGM value (89 rows, all equal; the three stall rows were added after, 2026-11-16).
 
 Made with the orchestrator's `rpp ws component ...` commands (`subcomponent remove`, `subcomponent create`, `subcomponent assign`) in a registered copy of the library; each fin's `params/parameters.py` was then written by hand (see below).
 Composition: slots `hydrostatics` (`SubmergedRestoring`), `hydrodynamics` (`BemHullLoads`), `site` (`Site`) own, and `actuators`
@@ -84,6 +84,9 @@ Long lists are summarised (count, first, last); the saved part holds them in ful
 | hull loads | `p_factor` | 0.7 | `p_factor` | `plant.yaml:34` |
 | hull loads | `c_d` | 0.42 | `c_d` | `plant.yaml:35` |
 | hull loads | `e_oswald` | 0.3 | `e_oswald` | `plant.yaml:36` |
+| hull loads | `lift_stall_law` | "smoothstep" | `lift_stall_law` | `plant.yaml:37` |
+| hull loads | `lift_stall_angle` | 0.3490658503988659 rad (20 deg) | `lift_stall_angle` | `plant.yaml:38` |
+| hull loads | `lift_stall_width` | 0.3490658503988659 rad (20 deg) | `lift_stall_width` | `plant.yaml:39` |
 | hull loads | `cross_flow_model` | "cylinder" | `cross_flow_model` | `plant.yaml:41` |
 | site | `latitude` | 1.1073560310932362 | `mu` 63.446827 deg (to rad); gravity is the WGS-84 normal gravity at it in both (`scenario.py:213-215`) | `globals.yaml:8` |
 | site | `water_density` | 1025.0 | `rho` | `globals.yaml:6` |
@@ -164,11 +167,18 @@ and port, each half of MGM's pair value. Steady surge speed: neutral buoyancy 11
 (MGM 1.287172975584607 and 1.7973314059424663, difference 3e-15); as built 1.287179528395304 and 1.7973360834487067 (MGM 1.287179528395304 and 1.7973360834487038, 3e-15). The MGM speeds are the values recorded above, not
 recomputed in this re-run; the MGM fin wrenches were recomputed.
 
+## Check 3: open-loop 6-DOF trajectories, RPP part against MGM (2026-11-16)
+
+Twelve open-loop cases (straight, turn, dive, glide, command steps, and six that reach 20 to 72 deg hull angle of attack), 0.05 s RK4 on
+both sides, still water, same initial states; RPP is `vessel._assembly.dynamics` with a classical RK4, not RPP's own solver. With the hull
+lift stall ported into `BemHullLoads` (`lift_stall_law` smoothstep, `lift_stall_angle` and `lift_stall_width` 0.349066 rad, `plant.yaml:37-39`;
+law `submerged_bem.py:158-160`, `hydrodynamics.py:109-126`) **all 12 cases equal MGM at noise**: max position difference 1e-10 m, Euler angle
+6e-10 deg, body velocity 1e-13 m/s, rates 4e-9 deg/s (c5d), over runs of up to 300 s. Before the port the six cases above 20 deg differed by up to
+0.84 m and 6.6 deg. Not covered: current, waves, seabed contact, surfaced hull, RPP's native solver. Scripts and traces:
+`merge-requests/_builds_and_logs/marie_openloop/` (`compare_vs_mgm_stall.txt`, `summary_table.txt`).
+
 ## Gaps: what MGM has for Marie that the plugin types here cannot represent (nothing worked around)
 
-* **Hull lift stall** (`plant.yaml:37-39`, `lift_stall_law` smoothstep, angle and width 20 deg): `BemHullLoads` has no stall
-  law, so beyond about 20 deg angle of attack the hull lift and induced drag differ from MGM (MGM blends to the axial drag).
-  Not seen in the steady surge check (angle of attack zero).
 * **Seabed contact** (`plant.yaml:40` `contact_station_count` 25, bed constants in the environment files): no counterpart in
   `SubmergedBemAuv` or the force producers.
 * **Ganged fin commands**: MGM takes two commands (rudder, stern plane) for four fins, with the linkage sign in
