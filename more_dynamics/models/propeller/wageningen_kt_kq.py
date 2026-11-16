@@ -11,7 +11,7 @@ z^v_k``, rows ``[C, s, t, u, v]`` (MSS ``wageningen.m`` 33-38, which
 attributes the regression to Barnitsas, Ray and Kinley (1981), not read
 here). The tables below equal MSS ``LIBRARY/modeling/utiles/WageningData.txt``
 row by row (thrust lines 6-44, torque lines 52-98; the same numbers as
-``WageningData.mat``, which ``wageningen.m`` 33 loads). The geometry factor
+the WageningData table, which ``wageningen.m`` 33 loads). The geometry factor
 of each term is summed per power of ``J`` first (``s`` = 0..3), so the
 result is a cubic in ``J`` whose coefficients are expressions in the
 geometry (the same sum, regrouped).
@@ -28,7 +28,7 @@ References
     with the fixes of 2026-10-07. https://github.com/cybergalactic/MSS, MIT
     licence, revision ``6e78e98``: ``LIBRARY/modeling/wageningen.m`` 23-38;
     ``LIBRARY/modeling/utiles/WageningData.txt`` 6-44, 52-98
-    (``WageningData.mat``).
+    (the WageningData table).
 
 Author:    Enio Krizman
 Date:      2026-10-05
