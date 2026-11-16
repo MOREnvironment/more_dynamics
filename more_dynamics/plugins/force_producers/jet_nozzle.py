@@ -2,6 +2,7 @@ import casadi as ca
 
 from rpp_plugin_types.more_dynamics import ForceProducer
 from rpp_py.context import ComponentContext
+from rpp_py.lifecycle import CallbackResult
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 from rpp_schema.more_dynamics.IODescription import IODescription
@@ -47,6 +48,12 @@ class JetNozzle(ForceProducer):
         self.nozzle_velocity_radpersec = context.get_parameter("nozzle_velocity_radpersec")
         self.min_angle = context.get_parameter("min_angle")
         self.max_angle = context.get_parameter("max_angle")
+        return CallbackResult()
+
+    def on_cleanup(self) -> CallbackResult:
+        self.__init__()
+        return CallbackResult()
+
         return CallbackResult()
 
     def on_cleanup(self) -> CallbackResult:

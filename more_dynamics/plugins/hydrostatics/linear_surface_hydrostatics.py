@@ -2,6 +2,7 @@ import casadi as ca
 
 from rpp_plugin_types.more_dynamics import HydrostaticsModel
 from rpp_py.context import ComponentContext
+from rpp_py.lifecycle import CallbackResult
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 from rpp_schema.more_dynamics.IODescription import IODescription
@@ -51,6 +52,12 @@ class LinearSurfaceHydrostatics(HydrostaticsModel):
             reference_point=context.get_parameter("reference_point"),
         )
         self._model = linear_surface_hydrostatics_casadi(self._properties)
+        return CallbackResult()
+
+    def on_cleanup(self) -> CallbackResult:
+        self.__init__()
+        return CallbackResult()
+
         return CallbackResult()
 
     def on_cleanup(self) -> CallbackResult:

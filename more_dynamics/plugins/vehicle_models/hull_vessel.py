@@ -4,6 +4,7 @@ from rpp_plugin_types.more_dynamics import VehicleModel3D
 from rpp_schema.more_dynamics.IODescription import IODescription
 from rpp_schema.more_dynamics.StateDescription import StateDescription
 from rpp_py.context import ComponentContext
+from rpp_py.lifecycle import CallbackResult
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 
@@ -121,6 +122,12 @@ class HullVessel(VehicleModel3D):
             mass_properties=self._mass_properties,
             include_coriolis=self._include_coriolis,
         )
+        return CallbackResult()
+
+    def on_cleanup(self) -> CallbackResult:
+        self.__init__()
+        return CallbackResult()
+
         return CallbackResult()
 
     def on_cleanup(self) -> CallbackResult:
