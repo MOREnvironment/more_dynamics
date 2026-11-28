@@ -3,6 +3,7 @@ from typing import Sequence
 
 import casadi as ca
 import numpy as np
+from more_transformations import rotations
 
 
 @dataclass(frozen=True)
@@ -23,18 +24,10 @@ def _vector(values: Sequence[float], size: int, name: str) -> np.ndarray:
     return vector
 
 
-def _skew(vector: np.ndarray) -> np.ndarray:
-    x, y, z = vector
-    return np.array(
-        [[0.0, -z, y], [z, 0.0, -x], [-y, x, 0.0]],
-        dtype=float,
-    )
-
-
 def _transform(vector: np.ndarray) -> np.ndarray:
     return np.block(
         [
-            [np.eye(3), _skew(vector).T],
+            [np.eye(3), rotations.skew(vector).T],
             [np.zeros((3, 3)), np.eye(3)],
         ]
     )

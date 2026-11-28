@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import Sequence
 
 import numpy as np
+from more_transformations import rotations
 
 
 @dataclass(frozen=True)
@@ -24,14 +25,6 @@ def _vector(values: Sequence[float], size: int, name: str) -> np.ndarray:
     if not np.all(np.isfinite(vector)):
         raise ValueError(f"{name} must contain only finite values")
     return vector
-
-
-def _skew(vector: np.ndarray) -> np.ndarray:
-    x, y, z = vector
-    return np.array(
-        [[0.0, -z, y], [z, 0.0, -x], [-y, x, 0.0]],
-        dtype=float,
-    )
 
 
 def preprocess_hull_mass_properties(
@@ -58,7 +51,7 @@ def preprocess_hull_mass_properties(
         raise ValueError("added_mass must contain non-negative values")
 
     inertia_cg_matrix = np.diag(inertia_cg)
-    skew_r_cg = _skew(r_cg)
+    skew_r_cg = rotations.skew(r_cg)
     inertia_co = inertia_cg_matrix - mass * (skew_r_cg @ skew_r_cg)
 
     transform = np.block(
