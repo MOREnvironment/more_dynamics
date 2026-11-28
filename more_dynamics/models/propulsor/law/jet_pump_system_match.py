@@ -21,7 +21,7 @@ Date:      2026-10-23
 import math
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import Parameter, symbols
+from more_transformations.casadi.parameters import Parameter, symbols
 
 from more_dynamics.models.propulsor.declarations import fraction, part_function, positive, scalar
 

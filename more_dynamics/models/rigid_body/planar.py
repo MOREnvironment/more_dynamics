@@ -46,7 +46,7 @@ Date:      2026-10-07
 """
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import Parameter
+from more_transformations.casadi.parameters import Parameter
 
 from .kinetics import lagrangian_coriolis_casadi, rigid_body_casadi
 from .mass_properties import rigid_body_parameters

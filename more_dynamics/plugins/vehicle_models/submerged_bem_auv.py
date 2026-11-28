@@ -65,7 +65,7 @@ from rpp_py.context import ComponentContext
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 
-from more_transformations.more_casadi_transformations import unset
+from more_transformations.casadi.parameters import unset
 
 from more_dynamics.models.coriolis.added_mass_coriolis_parts import full, couplings_removed
 from more_dynamics.models.frequency_reduction.power_based import (

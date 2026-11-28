@@ -84,7 +84,7 @@ Date:      2026-10-05
 """
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import Parameter, check_values, symbols
+from more_transformations.casadi.parameters import Parameter, check_values, symbols
 
 # HYDRO/cylinderDrag.m 25-53: [Re, C_D] of a smooth circular cylinder
 # (digitised from DNV-RP-C205 2017, Figure 6-6, p. 118).

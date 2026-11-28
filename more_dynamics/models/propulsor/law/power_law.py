@@ -34,7 +34,7 @@ Author:    Enio Krizman
 Date:      2026-11-06
 """
 import casadi as ca
-from more_transformations.more_casadi_transformations import Parameter, symbols
+from more_transformations.casadi.parameters import Parameter, symbols
 
 from more_dynamics.models.propulsor.declarations import part_function, positive, scalar
 

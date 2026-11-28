@@ -60,7 +60,7 @@ from rpp_py.context import ComponentContext
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 
-from more_transformations.more_casadi_transformations import Parameter, freeze, unset
+from more_transformations.casadi.parameters import Parameter, freeze, unset
 
 from more_dynamics.models.cross_flow.cross_flow_strip import (
     cross_flow_strip_circular_cylinder_reynolds, cross_flow_strip_rectangular_section_hoerner)

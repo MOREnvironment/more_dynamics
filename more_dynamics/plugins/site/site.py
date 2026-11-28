@@ -42,7 +42,7 @@ from rpp_py.context import ComponentContext
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 
-from more_transformations.more_casadi_transformations import unset
+from more_transformations.casadi.parameters import unset
 
 from more_dynamics.models.site.site import (
     SITE_AT_LATITUDE_PARAMETERS, SITE_GIVEN_PARAMETERS, site_at_latitude, site_given)

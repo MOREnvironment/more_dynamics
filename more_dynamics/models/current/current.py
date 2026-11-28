@@ -37,7 +37,9 @@ Date:      2026-10-08
 
 import casadi as ca
 
-from more_transformations.more_casadi_transformations import MatrixTransforms, Parameter
+from more_transformations.casadi import rotations as rotations_casadi
+from more_transformations.casadi import euler as euler_casadi
+from more_transformations.casadi.parameters import Parameter
 
 from more_dynamics.models.shared.wiring import function_from
 
@@ -67,7 +69,7 @@ def _horizontal_current(name, full_rotation_rate):
     nu_c = ca.vertcat(u_c, v_c, current_vertical_speed, 0, 0, 0)  # (remus100.m 121; otter.m 115 with w_c = 0)
     if full_rotation_rate:
         # nu_c_dot = [-S(omega) nu_c(1:3); 0] (otter.m 117-118)
-        nu_c_dot = ca.vertcat(-MatrixTransforms.skew(nu[3:6]) @ nu_c[0:3], ca.SX.zeros(3))
+        nu_c_dot = ca.vertcat(-rotations_casadi.skew(nu[3:6]) @ nu_c[0:3], ca.SX.zeros(3))
     else:
         # yaw-rate terms only: [r v_c, -r u_c, 0, 0, 0, 0] (remus100.m 122)
         nu_c_dot = ca.vertcat(nu[5] * v_c, -nu[5] * u_c, 0, 0, 0, 0)
@@ -105,9 +107,9 @@ def uniform_current_full_attitude():
     v_ned = ca.vertcat(current_speed * ca.cos(current_direction),  # (remus100.m 118: V_c cos(beta_c))
                        current_speed * ca.sin(current_direction),  # (remus100.m 119: V_c sin(beta_c))
                        current_vertical_speed)  # (otter.m 115: w_c, positive down)
-    v_body = MatrixTransforms.Rzyx(eta[3:6]).T @ v_ned  # v_c^b = R^T v_c^n (Fossen 2011, eq. 8.157, pp. 221-225)
+    v_body = euler_casadi.R_bn(eta[3], eta[4], eta[5]).T @ v_ned  # v_c^b = R^T v_c^n (Fossen 2011, eq. 8.157, pp. 221-225)
     nu_c = ca.vertcat(v_body, ca.SX.zeros(3))  # (Fossen 2011, eqs. 8.137, 8.155)
-    nu_c_dot = ca.vertcat(-MatrixTransforms.skew(nu[3:6]) @ v_body, ca.SX.zeros(3))  # (Fossen 2011, eq. 8.141, pp. 221-225)
+    nu_c_dot = ca.vertcat(-rotations_casadi.skew(nu[3:6]) @ v_body, ca.SX.zeros(3))  # (Fossen 2011, eq. 8.141, pp. 221-225)
     return function_from("uniform_current_full_attitude", {
         "eta": eta, "nu": nu, "current_speed": current_speed, "current_direction": current_direction,
         "current_vertical_speed": current_vertical_speed},

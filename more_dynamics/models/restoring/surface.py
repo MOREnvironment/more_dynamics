@@ -105,12 +105,8 @@ Date:      2026-10-06
 """
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import (
-    ECEFNEDtransform,
-    MatrixTransforms,
-    Parameter,
-    symbols,
-)
+from more_transformations.casadi import ecef as ecef_casadi, rotations as rotations_casadi
+from more_transformations.casadi.parameters import Parameter, symbols
 
 CENTER_OF_BUOYANCY_AREAS = ("waterplane", "length_times_beam")
 GRAVITY_SOURCES = ("latitude", "value")
@@ -201,11 +197,11 @@ def surface_restoring_matrices(water_density, gravity, displacement_volume, wate
         rho_g * displacement_volume * longitudinal_metacentric_height,  # (Gmtrx.m 37)
         0.0,
     ))
-    h_f = MatrixTransforms.H_matrix(ca.vertcat(longitudinal_center_of_flotation, 0.0, 0.0))  # r_bF (Gmtrx.m 32)
+    h_f = rotations_casadi.H_matrix(ca.vertcat(longitudinal_center_of_flotation, 0.0, 0.0))  # r_bF (Gmtrx.m 32)
     g_co = h_f.T @ g_cf @ h_f  # (Fossen 2011, eq. 7.250, p. 181; Gmtrx.m 39)
     # CO -> P is the inverse shift, H(r_bP)^-1 = H(-r_bP) (Hmtrx.m 6): the stiffness at P
     # is the one whose elastic energy equals that of G_CO (Gmtrx.m 40-41)
-    h_p = MatrixTransforms.H_matrix(-reference_point)
+    h_p = rotations_casadi.H_matrix(-reference_point)
     g_p = h_p.T @ g_co @ h_p  # (Gmtrx.m 41)
     return g_p, g_co, g_cf
 
@@ -263,7 +259,7 @@ def surface_hydrostatics_casadi(*, hull_count, gravity_source="latitude",
     offset = p["hull_lateral_offset"] if hull_count == 2 else 0.0  # one hull on the centreline
 
     if gravity_source == "latitude":
-        gravity = ECEFNEDtransform.gravity(p["latitude"])  # WGS-84 normal gravity (gravity.m 11-12, through more_transformations)
+        gravity = ecef_casadi.gravity(p["latitude"])  # WGS-84 normal gravity (gravity.m 11-12, through more_transformations)
     else:
         gravity = p["gravity"]
 

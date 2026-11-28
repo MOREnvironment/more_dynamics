@@ -16,7 +16,8 @@ Date:      2026-10-08
 
 import casadi as ca
 
-from more_transformations.more_casadi_transformations import ECEFNEDtransform, Parameter
+from more_transformations.casadi import ecef as ecef_casadi
+from more_transformations.casadi.parameters import Parameter
 
 from more_dynamics.models.shared.wiring import function_from
 
@@ -41,7 +42,7 @@ def site_at_latitude():
     latitude = ca.SX.sym("latitude")
     water_density = ca.SX.sym("water_density")
     kinematic_viscosity = ca.SX.sym("kinematic_viscosity")
-    gravity = ECEFNEDtransform.gravity(latitude, unit="rad")
+    gravity = ecef_casadi.gravity(latitude, unit="rad")
     return function_from(
         "site_at_latitude",
         {"latitude": latitude, "water_density": water_density, "kinematic_viscosity": kinematic_viscosity},

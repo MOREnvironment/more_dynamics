@@ -99,7 +99,7 @@ from rpp_py.context import ComponentContext
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 
-from more_transformations.more_casadi_transformations import check_symmetric_positive_definite, unset
+from more_transformations.casadi.parameters import check_symmetric_positive_definite, unset
 
 from more_dynamics.models.added_mass.added_mass_parts import (
     GIVEN_DERIVATIVE_ADDED_MASS_NAMES, given_derivative_added_mass, given_derivative_added_mass_parameters)

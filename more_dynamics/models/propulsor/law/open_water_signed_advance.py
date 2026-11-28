@@ -17,7 +17,7 @@ Author:    Enio Krizman
 Date:      2026-10-23
 """
 import casadi as ca
-from more_transformations.more_casadi_transformations import symbols
+from more_transformations.casadi.parameters import symbols
 
 from more_dynamics.models.outboard.outboard_motor import signed_advance_open_water
 from more_dynamics.models.propeller.wageningen_kt_kq import wageningen_parameters

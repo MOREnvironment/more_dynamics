@@ -63,7 +63,8 @@ Date:      2026-10-05
 import math
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import MatrixTransforms, Parameter
+from more_transformations.casadi import rotations as rotations_casadi
+from more_transformations.casadi.parameters import Parameter
 
 from more_dynamics.models.added_mass.added_mass import (
     lamb_k_factors,
@@ -173,8 +174,8 @@ def _hull_with_payload(p):
     radii = p["radii_of_gyration"] * ca.vertcat(p["beam"], p["length"], p["length"])  # R44, R55, R66 (otter.m 95-97)
     inertia_hull_cg = ca.diag(hull_mass * radii**2)  # (otter.m 122)
     r_g = (hull_mass * r_hull + payload_mass * r_payload) / mass  # (otter.m 124)
-    s_hull = MatrixTransforms.skew(r_hull - r_g)  # (otter.m 125)
-    s_payload = MatrixTransforms.skew(r_payload - r_g)  # (otter.m 126)
+    s_hull = rotations_casadi.skew(r_hull - r_g)  # (otter.m 125)
+    s_payload = rotations_casadi.skew(r_payload - r_g)  # (otter.m 126)
     # parallel axes to the combined CG (Fossen 2011, eq. 3.34, p. 50; otter.m 127)
     inertia = inertia_hull_cg - hull_mass * s_hull @ s_hull - payload_mass * s_payload @ s_payload
     derivatives = scaled_added_mass_derivatives(  # (pattern of otter.m 152-157)

@@ -92,7 +92,7 @@ from rpp_py.context import ComponentContext
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 
-from more_transformations.more_casadi_transformations import check_values, unset
+from more_transformations.casadi.parameters import check_values, unset
 
 from more_dynamics.models.cross_flow.cross_flow_strip import cross_flow_strip_circular_cylinder_reynolds
 from more_dynamics.models.damping.hydrodynamic_load_parts import (

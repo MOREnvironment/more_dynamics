@@ -77,7 +77,7 @@ from rpp_py.context import ComponentContext
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 
-from more_transformations.more_casadi_transformations import unset
+from more_transformations.casadi.parameters import unset
 
 from more_dynamics.models.added_mass.added_mass_parts import SCALED_DERIVATIVES_PARAMETERS, scaled_derivatives
 from more_dynamics.models.coriolis.added_mass_coriolis_parts import full, couplings_removed

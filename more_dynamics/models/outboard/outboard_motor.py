@@ -72,7 +72,7 @@ Date:      2026-10-05
 import math
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import Parameter, symbols
+from more_transformations.casadi.parameters import Parameter, symbols
 
 from more_dynamics.models.shared.force_producer_common import safe_norm, saturate, wrench
 from more_dynamics.models.propeller.wageningen_kt_kq import wageningen_expression, wageningen_parameters

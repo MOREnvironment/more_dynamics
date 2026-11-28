@@ -18,7 +18,7 @@ Author:    Enio Krizman
 Date:      2026-10-26
 """
 import casadi as ca
-from more_transformations.more_casadi_transformations import symbols
+from more_transformations.casadi.parameters import symbols
 
 from more_dynamics.models.propulsor.declarations import part_function, positive
 

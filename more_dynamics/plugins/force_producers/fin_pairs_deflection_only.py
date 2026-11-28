@@ -30,7 +30,7 @@ from rpp_py.context import ComponentContext
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 
-from more_transformations.more_casadi_transformations import unset
+from more_transformations.casadi.parameters import unset
 
 from more_dynamics.models.fin.fin_pairs_deflection_only import (FIN_PAIRS_CONVENTION, fin_pair_positions,
                                                                     fin_pairs_deflection_only,

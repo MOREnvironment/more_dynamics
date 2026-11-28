@@ -36,7 +36,7 @@ Date:      2026-10-08
 
 import casadi as ca
 
-from more_transformations.more_casadi_transformations import EulerNEDBodyTransforms, QuatNEDBodyTransforms
+from more_transformations.casadi import euler as euler_casadi, quaternion as quaternion_casadi
 
 
 def marine_craft_6dof_casadi() -> ca.Function:
@@ -51,7 +51,7 @@ def marine_craft_6dof_casadi() -> ca.Function:
     eta, nu = state[0:6], state[6:12]
     nu_r = nu - current_velocity  # (remus100.m 125; otter.m 116)
     nu_dot = current_acceleration + ca.solve(mass_matrix, force - coriolis_matrix @ nu_r)  # (remus100.m 257-258; otter.m 261-262)
-    eta_dot = EulerNEDBodyTransforms.body_to_ned_kinematics(eta, nu)  # (Fossen 2011, eq. 2.40, p. 26; remus100.m 259)
+    eta_dot = euler_casadi.eta_dot(eta, nu)  # (Fossen 2011, eq. 2.40, p. 26; remus100.m 259)
     return ca.Function("marine_craft_6dof",
                        [state, current_velocity, current_acceleration, mass_matrix, coriolis_matrix, force],
                        [ca.vertcat(eta_dot, nu_dot)],
@@ -72,7 +72,7 @@ def marine_craft_6dof_quaternion_casadi() -> ca.Function:
     q, nu = state[3:7], state[7:13]
     nu_r = nu - current_velocity  # (remus100.m 125)
     nu_dot = current_acceleration + ca.solve(mass_matrix, force - coriolis_matrix @ nu_r)  # (remus100.m 257-258)
-    p_dot_q_dot = QuatNEDBodyTransforms.body_to_ned_kinematics_quat(q, nu)  # (Fossen 2011, eq. 2.69, p. 30; remus100.m 225-227, 259)
+    p_dot_q_dot = quaternion_casadi.eta_dot(q, nu)  # (Fossen 2011, eq. 2.69, p. 30; remus100.m 225-227, 259)
     return ca.Function("marine_craft_6dof_quaternion",
                        [state, current_velocity, current_acceleration, mass_matrix, coriolis_matrix, force],
                        [ca.vertcat(p_dot_q_dot, nu_dot)],

@@ -33,7 +33,7 @@ from rpp_py.context import ComponentContext
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 
-from more_transformations.more_casadi_transformations import unset
+from more_transformations.casadi.parameters import unset
 
 from more_dynamics.models.coefficient_loads.coefficient_loads import (
     coefficient_hull_loads, coefficient_hull_loads_parameters)

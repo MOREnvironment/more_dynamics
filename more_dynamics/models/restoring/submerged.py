@@ -24,8 +24,8 @@ Equations (keys in References):
 ``-g``. For ``B > W`` at level attitude ``g_z = B - W > 0`` and the applied
 ``-g_z`` points up (negative z in NED).
 
-``R(3,:)`` is ``MatrixTransforms.Rzyx_row3`` of
-``more_transformations.more_casadi_transformations``. Conventions: NED, z
+``R(3,:)`` is ``R_bn_row3`` of
+``more_transformations.casadi.euler``. Conventions: NED, z
 down; ``eta = [x y z phi theta psi]`` with zyx Euler angles;
 ``center_of_gravity`` (``r_bg``) and ``center_of_buoyancy`` (``r_bb``) are
 measured from the CO in BODY. Yaw and position do not enter ``g``. One
@@ -49,7 +49,8 @@ Date:      2026-10-05
 """
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import MatrixTransforms, Parameter, symbols
+from more_transformations.casadi import euler as euler_casadi
+from more_transformations.casadi.parameters import Parameter, symbols
 
 _DECLARED = (
     Parameter("weight", (1, 1), "N", "weight W = m g", 0.0, minimum_exclusive=True),
@@ -85,7 +86,7 @@ def submerged_hydrostatics_casadi():
     weight, buoyancy = p["weight"], p["buoyancy"]
 
     # Third row of R = Rzyx(phi, theta, psi), body to NED (Fossen 2011, eq. 2.18, p. 22; Rzyx.m 19)
-    row3 = MatrixTransforms.Rzyx_row3(phi, theta)
+    row3 = euler_casadi.R_bn_row3(phi, theta)
     r31, r32, r33 = row3[0], row3[1], row3[2]
 
     net = weight - buoyancy  # W - B (Fossen 2011, eq. 4.5, p. 60; gRvect.m 27-29)

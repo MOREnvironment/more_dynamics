@@ -13,7 +13,7 @@ Author:    Enio Krizman
 Date:      2026-10-08
 """
 import casadi as ca
-from more_transformations.more_casadi_transformations import Parameter, symbols, check_values
+from more_transformations.casadi.parameters import Parameter, symbols, check_values
 from more_dynamics.models.shared.force_producer_common import wrench
 
 

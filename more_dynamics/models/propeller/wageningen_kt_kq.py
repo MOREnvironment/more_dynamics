@@ -35,7 +35,7 @@ Date:      2026-10-05
 """
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import Parameter, symbols
+from more_transformations.casadi.parameters import Parameter, symbols
 
 MAX_ADVANCE_NUMBER = 1.3  # J bound of the clip selector (the regression's fitted range ends here)
 

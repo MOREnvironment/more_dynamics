@@ -60,8 +60,7 @@ exp. results"; the physical shaft reaction torque is the scale 1. The scale is
 positive; the sign of the reaction is fixed by the block (``-scale K``).
 
 Frames: the shaft axis is ``R_zyx(orientation)[:, 0]`` in BODY
-(``more_transformations.more_casadi_transformations``
-``MatrixTransforms.Rzyx_explicit``; Fossen 2011, eq. 2.18, p. 22).
+(``more_transformations.casadi.euler.R_bn``; Fossen 2011, eq. 2.18, p. 22).
 
 Motor lag and the thrust-command input type are states / interfaces of the
 assembly, not part of this map.
@@ -84,7 +83,8 @@ Date:      2026-10-05
 """
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import MatrixTransforms, Parameter, symbols
+from more_transformations.casadi import euler as euler_casadi
+from more_transformations.casadi.parameters import Parameter, symbols
 
 from more_dynamics.models.shared.force_producer_common import safe_norm, saturate, wrench
 from .wageningen_kt_kq import wageningen_expression, wageningen_parameters
@@ -209,7 +209,7 @@ def propeller_casadi(*, open_water_model, open_water_coefficients="polynomial", 
     advance_speed = (1.0 - p["wake_fraction"]) * safe_norm(nu_r[0:3])  # Va = (1 - w) U_r (remus100.m 128, 151)
     thrust, torque = open_water_loads(p, coefficients, open_water_model, clip_advance_ratio, n_rps, advance_speed)
 
-    axis = MatrixTransforms.Rzyx_explicit(p["orientation"])[:, 0]  # shaft axis R_zyx[:, 0] (Fossen 2011, eq. 2.18, p. 22)
+    axis = euler_casadi.R_bn(p["orientation"][0], p["orientation"][1], p["orientation"][2])[:, 0]  # shaft axis R_zyx[:, 0] (Fossen 2011, eq. 2.18, p. 22)
     force = axis * ((1.0 - p["thrust_deduction"]) * thrust)  # (1 - t) X along the shaft (remus100.m 250)
     shaft_torque = -axis * (p["roll_moment_scale"] * torque)  # reaction -scale K about the shaft axis (Prestero 2001, Sec. 4.6.2)
     # [f; r x f] of the thrust (Fossen 2011, eq. 12.226, p. 400) plus the shaft reaction as a couple

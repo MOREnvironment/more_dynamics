@@ -32,7 +32,8 @@ Date:      2026-11-05
 """
 import casadi as ca
 
-from more_transformations.more_casadi_transformations import MatrixTransforms, Parameter
+from more_transformations.casadi import linalg as linalg_casadi, rotations as rotations_casadi
+from more_transformations.casadi.parameters import Parameter
 
 from more_dynamics.models.shared.wiring import function_from
 
@@ -51,16 +52,16 @@ def move_to_body_origin(source="matrix_at_table_reference", target="matrix", *, 
     """``(<source>, table_reference_point) -> <target>``: ``H(r)^T X_R H(r)`` (Fossen 2011, eq. 3.24, p. 49), with
     ``symmetric=True`` its symmetric part ``(X + X^T)/2`` (a mass matrix)."""
     x_r, r = ca.SX.sym(source, 6, 6), ca.SX.sym("table_reference_point", 3)
-    h = MatrixTransforms.H_matrix(r)  # (Fossen 2011, eq. 3.24, p. 49)
+    h = rotations_casadi.H_matrix(r)  # (Fossen 2011, eq. 3.24, p. 49)
     moved = h.T @ x_r @ h  # X_CO = H(r)^T X_R H(r) (Fossen 2011, eq. 3.27, p. 50)
     return function_from(f"move_{source}_to_body_origin", {source: x_r, "table_reference_point": r},
-                         {target: MatrixTransforms.symmetrize(moved) if symmetric else moved})
+                         {target: linalg_casadi.symmetrize(moved) if symmetric else moved})
 
 
 def move_to_table_reference(source="matrix", target="matrix_at_table_reference"):
     """``(<source>, table_reference_point) -> <target>``: ``H(-r)^T X_CO H(-r)``, the inverse move."""
     x_o, r = ca.SX.sym(source, 6, 6), ca.SX.sym("table_reference_point", 3)
-    h = MatrixTransforms.H_matrix(-r)  # H(r)^-1 = H(-r) (Fossen 2011, eq. 3.24, p. 49)
+    h = rotations_casadi.H_matrix(-r)  # H(r)^-1 = H(-r) (Fossen 2011, eq. 3.24, p. 49)
     return function_from(f"move_{source}_to_table_reference", {source: x_o, "table_reference_point": r},
                          {target: h.T @ x_o @ h})
 
@@ -121,7 +122,7 @@ def scaled_table_damping():
     k_u, kappa, r = ca.SX.sym("surge_damping_blend"), ca.SX.sym("kappa_456", 3), ca.SX.sym("table_reference_point", 3)
     scale = [ca.exp(-k_u * ca.fabs(nu_r[0])), 1.0, 1.0] + [1.0 + kappa[j] * ca.fabs(nu_r[3 + j]) for j in range(3)]
     scaled = d + ca.diag(ca.diag(d) * (ca.vertcat(*scale) - 1.0))  # only the diagonal entries are scaled
-    h = MatrixTransforms.H_matrix(r)  # (Fossen 2011, eq. 3.24, p. 49)
+    h = rotations_casadi.H_matrix(r)  # (Fossen 2011, eq. 3.24, p. 49)
     return function_from("scaled_table_damping",
                          {"damping_at_table_reference": d, "nu_r": nu_r, "surge_damping_blend": k_u,
                           "kappa_456": kappa, "table_reference_point": r},

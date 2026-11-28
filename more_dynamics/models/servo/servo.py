@@ -48,7 +48,7 @@ Author:    Enio Krizman
 Date:      2026-10-08
 """
 import casadi as ca
-from more_transformations.more_casadi_transformations import Parameter, symbols
+from more_transformations.casadi.parameters import Parameter, symbols
 from more_dynamics.models.shared.force_producer_common import saturate
 
 DYNAMICS = ("none", "first_order_lag")

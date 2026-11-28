@@ -45,7 +45,7 @@ from rpp_py.context import ComponentContext
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 
-from more_transformations.more_casadi_transformations import check_values, freeze, unset
+from more_transformations.casadi.parameters import check_values, freeze, unset
 from more_dynamics.models.propulsor import propulsor as skeleton
 from more_dynamics.models.propulsor.drive import (normalized_lag, power_limited_speed_command, speed_command,
                                                   speed_command_lag, speed_command_normalized, thrust_command,

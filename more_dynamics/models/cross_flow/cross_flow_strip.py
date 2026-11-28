@@ -17,7 +17,7 @@ Date:      2026-10-08
 
 import casadi as ca
 
-from more_transformations.more_casadi_transformations import Parameter
+from more_transformations.casadi.parameters import Parameter
 
 from more_dynamics.models.cross_flow import cross_flow as cross_flow_module
 from more_dynamics.models.cross_flow.section_drag.circular_cylinder_reynolds import (

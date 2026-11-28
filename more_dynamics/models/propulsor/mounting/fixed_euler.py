@@ -12,7 +12,8 @@ Author:    Enio Krizman
 Date:      2026-10-23
 """
 import casadi as ca
-from more_transformations.more_casadi_transformations import MatrixTransforms, symbols
+from more_transformations.casadi import euler as euler_casadi
+from more_transformations.casadi.parameters import symbols
 
 from more_dynamics.models.propulsor.declarations import part_function, vector
 
@@ -26,6 +27,6 @@ def fixed_euler_casadi():
     declared = fixed_euler_parameters()
     p = symbols(declared)
     angle = ca.SX.sym("steering_angle")
-    axis = MatrixTransforms.Rzyx_explicit(p["orientation"])[:, 0]  # (Fossen 2011, eq. 2.18, p. 22)
+    axis = euler_casadi.R_bn(p["orientation"][0], p["orientation"][1], p["orientation"][2])[:, 0]  # (Fossen 2011, eq. 2.18, p. 22)
     return part_function("fixed_euler", {"steering_angle": angle}, {"thrust_axis": axis, "thrust_position": p["position"]},
                          p, declared)

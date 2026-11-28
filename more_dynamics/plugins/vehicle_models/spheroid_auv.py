@@ -88,7 +88,7 @@ from rpp_py.context import ComponentContext
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 
-from more_transformations.more_casadi_transformations import check_symmetric_positive_definite, unset
+from more_transformations.casadi.parameters import check_symmetric_positive_definite, unset
 
 from more_dynamics.models.added_mass.added_mass_parts import lamb_spheroid, lamb_spheroid_parameters
 from more_dynamics.models.coriolis.added_mass_coriolis_parts import full, couplings_removed

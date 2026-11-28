@@ -18,7 +18,8 @@ import math
 
 import casadi as ca
 
-from more_transformations.more_casadi_transformations import MatrixTransforms, Parameter
+from more_transformations.casadi import rotations as rotations_casadi
+from more_transformations.casadi.parameters import Parameter
 
 from more_dynamics.models.rigid_body.kinetics import rigid_body_casadi, rigid_body_coriolis_casadi
 from more_dynamics.models.rigid_body.mass_properties import rigid_body_parameters
@@ -103,7 +104,7 @@ def full_tensor_rigid_body():
         ca.horzcat(inertia_diagonal[0], -Ixy, -Ixz),
         ca.horzcat(-Ixy, inertia_diagonal[1], -Iyz),
         ca.horzcat(-Ixz, -Iyz, inertia_diagonal[2]))
-    s_r = MatrixTransforms.skew(r_g)
+    s_r = rotations_casadi.skew(r_g)
     m_rb = ca.vertcat(  # (Fossen 2011, eq. 3.44, p. 52; npsauv.m 163-164)
         ca.horzcat(body_mass * ca.SX.eye(3), -body_mass * s_r),
         ca.horzcat(body_mass * s_r, inertia))
@@ -136,7 +137,7 @@ def full_tensor_rigid_body_coriolis(coriolis="co"):
         ca.horzcat(inertia_diagonal[0], -Ixy, -Ixz),
         ca.horzcat(-Ixy, inertia_diagonal[1], -Iyz),
         ca.horzcat(-Ixz, -Iyz, inertia_diagonal[2]))
-    s_r = MatrixTransforms.skew(r_g)
+    s_r = rotations_casadi.skew(r_g)
     inertia_g = inertia_o + body_mass * s_r @ s_r  # I_g = I_o + m S(r_g)^2 (Fossen 2011, eq. 3.34, p. 50)
     return function_from("full_tensor_rigid_body_coriolis",
                          {"nu": nu, "mass": body_mass, "center_of_gravity": r_g, "inertia_diagonal": inertia_diagonal,

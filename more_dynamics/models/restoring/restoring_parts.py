@@ -46,7 +46,7 @@ Date:      2026-10-08
 
 import casadi as ca
 
-from more_transformations.more_casadi_transformations import Parameter
+from more_transformations.casadi.parameters import Parameter
 
 from more_dynamics.models.restoring.payload_trim import PAYLOAD_TRIM_FORMS, payload_trim_offset
 from more_dynamics.models.restoring.submerged import submerged_hydrostatics_casadi

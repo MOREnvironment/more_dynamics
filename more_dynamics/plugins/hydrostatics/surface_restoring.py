@@ -66,7 +66,7 @@ from rpp_py.context import ComponentContext
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 
-from more_transformations.more_casadi_transformations import unset
+from more_transformations.casadi.parameters import unset
 
 from more_dynamics.models.restoring.payload_trim import check_payload_trim_form
 from more_dynamics.models.restoring.restoring_parts import (

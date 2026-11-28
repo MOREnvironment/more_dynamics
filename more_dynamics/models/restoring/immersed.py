@@ -47,7 +47,8 @@ import math
 
 import casadi as ca
 
-from more_transformations.more_casadi_transformations import MatrixTransforms, Parameter
+from more_transformations.casadi import euler as euler_casadi
+from more_transformations.casadi.parameters import Parameter
 
 from more_dynamics.models.restoring.submerged import submerged_hydrostatics_casadi
 from more_dynamics.models.shared.wiring import function_from
@@ -131,7 +132,7 @@ def immersed_restoring(hull_profile_x, hull_profile_slices):
     shift = s["center_of_buoyancy"] - centroid  # the table's centroid carried to r_bb (one centre of buoyancy)
 
     eta = s["eta"]
-    row3 = MatrixTransforms.Rzyx_row3(eta[3], eta[4])  # R(3,:) (Fossen 2011, eq. 2.18, p. 22)
+    row3 = euler_casadi.R_bn_row3(eta[3], eta[4])  # R(3,:) (Fossen 2011, eq. 2.18, p. 22)
     cos_theta = ca.sqrt(row3[1] ** 2 + row3[2] ** 2)
     n_y, n_z = row3[1] / cos_theta, row3[2] / cos_theta  # depth direction in the section plane
     depth_at = [(eta[2] + row3[0] * (a0[0] + x) + row3[1] * a0[1] + row3[2] * a0[2]) / cos_theta for x in fine]

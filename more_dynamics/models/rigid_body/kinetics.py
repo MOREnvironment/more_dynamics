@@ -11,11 +11,11 @@ named: ``M``, ``C_RB``, ``C_A``, ``M_RB``, ``M_A`` (6x6), ``mass``,
 ``stabilize_added_mass_coriolis``) are keywords of the builder: they choose
 which graph is built and are not inputs. Numbers are checked once where
 they enter (``check_rigid_body_values``) and may be frozen into the function
-with ``more_transformations.more_casadi_transformations.freeze``.
+with ``more_transformations.casadi.parameters.freeze``.
 
 Body frame z down, CO is the origin, ``r_g`` points CO -> CG, ``I`` is the
 inertia about the CG. ``S`` and ``H`` come from
-``more_transformations.more_casadi_transformations``.
+``more_transformations.casadi``.
 
 Equations (keys in References):
 
@@ -71,8 +71,8 @@ Date:      2026-10-05
 """
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import (
-    MatrixTransforms,
+from more_transformations.casadi import linalg as linalg_casadi, rotations as rotations_casadi
+from more_transformations.casadi.parameters import (
     check_symmetric_positive_definite,
     check_values,
     symbols,
@@ -105,7 +105,7 @@ def rigid_body_mass_matrix(mass, inertia, r_g):
         ca.horzcat(mass * ca.SX.eye(3), zeros),
         ca.horzcat(zeros, inertia),
     )
-    transform = MatrixTransforms.H_matrix(r_g)  # (Fossen 2011, eq. 3.24, p. 49; Hmtrx.m 16-18)
+    transform = rotations_casadi.H_matrix(r_g)  # (Fossen 2011, eq. 3.24, p. 49; Hmtrx.m 16-18)
     return transform.T @ mass_at_cg @ transform  # (Fossen 2011, eq. 3.26, p. 50; rbody.m 43-44)
 
 
@@ -113,38 +113,38 @@ def lagrangian_coriolis_casadi(mass_matrix, nu):
     """``m2c(M, nu)`` 6-DOF: ``[[0, -S(M11 v1 + M12 v2)], [-S(M11 v1 + M12 v2),
     -S(M21 v1 + M22 v2)]]`` with ``M`` symmetrised and ``M21 = M12^T``
     (Fossen 2011, Theorem 3.2, eq. 3.46, p. 53; MSS ``m2c.m`` 33-48)."""
-    matrix = MatrixTransforms.symmetrize(mass_matrix)  # M = (M + M^T)/2 (Fossen 2011, eq. 6.40, p. 118; m2c.m 33)
+    matrix = linalg_casadi.symmetrize(mass_matrix)  # M = (M + M^T)/2 (Fossen 2011, eq. 6.40, p. 118; m2c.m 33)
     v1, v2 = nu[0:3], nu[3:6]
     linear = matrix[0:3, 0:3] @ v1 + matrix[0:3, 3:6] @ v2  # (Fossen 2011, eq. 3.49, p. 54; m2c.m 44)
     angular = matrix[0:3, 3:6].T @ v1 + matrix[3:6, 3:6] @ v2  # (Fossen 2011, eq. 3.50, p. 54; m2c.m 39, 45)
-    s_linear = MatrixTransforms.skew(linear)
+    s_linear = rotations_casadi.skew(linear)
     # (Fossen 2011, eq. 3.46, p. 53; m2c.m 47-48)
     return ca.vertcat(
         ca.horzcat(ca.SX.zeros(3, 3), -s_linear),
-        ca.horzcat(-s_linear, -MatrixTransforms.skew(angular)),
+        ca.horzcat(-s_linear, -rotations_casadi.skew(angular)),
     )
 
 
 def rigid_body_coriolis_casadi(mass, inertia, r_g, nu, coriolis):
     """``C_RB(nu)`` in the chosen parametrisation (module docstring)."""
     omega = nu[3:6]
-    s_omega = MatrixTransforms.skew(omega)
+    s_omega = rotations_casadi.skew(omega)
     if coriolis == "co":
         zeros = ca.SX.zeros(3, 3)
         # C_RB^CG = diag(m S(w), -S(I w)) (Fossen 2011, eq. 3.21, p. 49; rbody.m 39-40)
         coriolis_at_cg = ca.vertcat(
             ca.horzcat(mass * s_omega, zeros),
-            ca.horzcat(zeros, -MatrixTransforms.skew(inertia @ omega)),
+            ca.horzcat(zeros, -rotations_casadi.skew(inertia @ omega)),
         )
-        transform = MatrixTransforms.H_matrix(r_g)  # (Fossen 2011, eq. 3.24, p. 49; Hmtrx.m 16-18)
+        transform = rotations_casadi.H_matrix(r_g)  # (Fossen 2011, eq. 3.24, p. 49; Hmtrx.m 16-18)
         return transform.T @ coriolis_at_cg @ transform  # (Fossen 2011, eq. 3.27, p. 50; rbody.m 43-45)
     if coriolis == "book":
-        s_r = MatrixTransforms.skew(r_g)
+        s_r = rotations_casadi.skew(r_g)
         inertia_at_co = inertia - mass * s_r @ s_r  # I_O = I - m S(r)^2 (Fossen 2011, Theorem 3.1, eq. 3.34, p. 50)
         # (Fossen 2011, eqs. 3.29, p. 50, and 3.57, p. 55)
         return ca.vertcat(
             ca.horzcat(mass * s_omega, -mass * s_omega @ s_r),
-            ca.horzcat(mass * s_r @ s_omega, -MatrixTransforms.skew(inertia_at_co @ omega)),
+            ca.horzcat(mass * s_r @ s_omega, -rotations_casadi.skew(inertia_at_co @ omega)),
         )
     if coriolis == "lagrangian":
         # m2c(M_RB, nu) (Fossen 2011, eq. 3.55, p. 55; m2c.m 35-48)

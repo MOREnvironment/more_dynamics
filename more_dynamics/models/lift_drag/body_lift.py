@@ -48,7 +48,7 @@ Author:    Enio Krizman
 import math
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import Parameter
+from more_transformations.casadi.parameters import Parameter
 
 from more_dynamics.models.shared.force_producer_common import wrench
 from more_dynamics.models.shared.wiring import function_from

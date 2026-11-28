@@ -8,7 +8,7 @@ Author:    Enio Krizman
 Date:      2026-10-08
 """
 import casadi as ca
-from more_transformations.more_casadi_transformations import MatrixTransforms
+from more_transformations.casadi import rotations as rotations_casadi
 
 
 def rigid_point_parameters():
@@ -17,6 +17,6 @@ def rigid_point_parameters():
 
 def rigid_point_casadi():
     nu_r, r = ca.SX.sym("nu_r", 6), ca.SX.sym("fin_position", 3)
-    velocity = nu_r[:3] + MatrixTransforms.skew(nu_r[3:]) @ r  # (Prestero 2001, eq. 4.40, p. 32; y,z terms retained)
+    velocity = nu_r[:3] + rotations_casadi.skew(nu_r[3:]) @ r  # (Prestero 2001, eq. 4.40, p. 32; y,z terms retained)
     return ca.Function("rigid_point", [nu_r, r], [velocity],
                        ["nu_r", "fin_position"], ["fin_velocity"])

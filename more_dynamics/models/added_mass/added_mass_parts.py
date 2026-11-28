@@ -18,7 +18,7 @@ Date:      2026-10-08
 
 import casadi as ca
 
-from more_transformations.more_casadi_transformations import Parameter
+from more_transformations.casadi.parameters import Parameter
 
 from more_dynamics.models.added_mass.added_mass import added_mass_matrix, scaled_added_mass_derivatives, surge_added_mass
 from more_dynamics.models.rigid_body.kinetics import rigid_body_casadi

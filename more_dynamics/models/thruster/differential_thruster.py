@@ -38,7 +38,8 @@ Date:      2026-10-05
 """
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import MatrixTransforms, Parameter, check_values, symbols
+from more_transformations.casadi import rotations as rotations_casadi
+from more_transformations.casadi.parameters import Parameter, check_values, symbols
 
 from more_dynamics.models.shared.force_producer_common import saturate
 
@@ -88,7 +89,7 @@ def differential_thruster_casadi():
     for i in range(2):
         direction = p["thruster_directions"][i, :].T
         unit = direction / ca.norm_2(direction)  # d_i = e_i / |e_i| (unit direction; Fossen 2011, eq. 12.226, p. 400)
-        arm = MatrixTransforms.skew(p["thruster_positions"][i, :].T) @ unit  # r_i x d_i = S(r_i) d_i (Fossen 2011, eq. 12.226, p. 400; eq. 2.9, p. 20)
+        arm = rotations_casadi.skew(p["thruster_positions"][i, :].T) @ unit  # r_i x d_i = S(r_i) d_i (Fossen 2011, eq. 12.226, p. 400; eq. 2.9, p. 20)
         columns.append(ca.vertcat(unit, arm))
     allocation = ca.horzcat(*columns)  # B, columns [d_i; r_i x d_i] (Fossen 2011, eq. 12.229, p. 401; otter.m 232)
 

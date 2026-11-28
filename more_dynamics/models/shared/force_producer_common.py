@@ -1,7 +1,7 @@
 """Shared CasADi helpers of the force-producer blocks.
 
 Rotations and skew matrices come from
-``more_transformations.more_casadi_transformations``; none is defined here.
+``more_transformations.casadi``; none is defined here.
 
 Equations (keys in References):
 
@@ -27,7 +27,7 @@ Date:      2026-10-05
 """
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import MatrixTransforms
+from more_transformations.casadi import rotations as rotations_casadi
 
 
 def saturate(value, lower, upper):
@@ -49,4 +49,4 @@ def wrench(force, position):
     """``[f; S(r) f]`` for a point force at ``position`` (BODY, about the CO;
     Fossen 2011, eq. 12.226, p. 400). ``position`` may be numbers or a
     CasADi expression."""
-    return ca.vertcat(force, MatrixTransforms.skew(position) @ force)  # (Fossen 2011, eq. 12.226, p. 400; eq. 2.9, p. 20)
+    return ca.vertcat(force, rotations_casadi.skew(position) @ force)  # (Fossen 2011, eq. 12.226, p. 400; eq. 2.9, p. 20)

@@ -22,7 +22,7 @@ import math
 
 import casadi as ca
 
-from more_transformations.more_casadi_transformations import Parameter
+from more_transformations.casadi.parameters import Parameter
 
 from more_dynamics.models.shared.wiring import function_from
 from more_dynamics.models.damping.linear_damping import linear_damping_casadi, linear_damping_parameters

@@ -14,7 +14,8 @@ Author:    Enio Krizman
 Date:      2026-10-23
 """
 import casadi as ca
-from more_transformations.more_casadi_transformations import MatrixTransforms, symbols
+from more_transformations.casadi import rotations as rotations_casadi
+from more_transformations.casadi.parameters import symbols
 
 from more_dynamics.models.propulsor.declarations import part_function, scalar, vector
 
@@ -28,6 +29,6 @@ def steered_rotation_casadi():
     declared = steered_rotation_parameters()
     p = symbols(declared)
     angle = ca.SX.sym("steering_angle")
-    axis = (MatrixTransforms.Rz(angle + p["yaw_bias"]) @ MatrixTransforms.Ry(p["trim_angle"]))[:, 0]  # R_z R_y e_x (Fossen 2011, eq. 2.15, p. 22)
+    axis = (rotations_casadi.Rz(angle + p["yaw_bias"]) @ rotations_casadi.Ry(p["trim_angle"]))[:, 0]  # R_z R_y e_x (Fossen 2011, eq. 2.15, p. 22)
     return part_function("steered_rotation", {"steering_angle": angle},
                          {"thrust_axis": axis, "thrust_position": p["position"]}, p, declared)

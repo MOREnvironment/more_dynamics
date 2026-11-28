@@ -20,7 +20,7 @@ Date:      2026-10-23
 import math
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import Parameter, symbols
+from more_transformations.casadi.parameters import Parameter, symbols
 
 from more_dynamics.models.propulsor.declarations import part_function, positive
 from more_dynamics.models.propulsor.drive.speed_command import (COMMAND_UNITS, DRIVE_OUTPUT_UNIT,

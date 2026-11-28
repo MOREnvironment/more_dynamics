@@ -19,7 +19,7 @@ Author:    Enio Krizman
 Date:      2026-10-23
 """
 import casadi as ca
-from more_transformations.more_casadi_transformations import Parameter, symbols
+from more_transformations.casadi.parameters import Parameter, symbols
 
 from more_dynamics.models.propeller.propeller import OPEN_WATER_COEFFICIENTS, open_water_loads
 from more_dynamics.models.propeller.wageningen_kt_kq import wageningen_expression, wageningen_parameters

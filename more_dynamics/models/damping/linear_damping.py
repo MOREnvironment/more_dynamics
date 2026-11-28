@@ -102,7 +102,7 @@ Date:      2026-10-05
 """
 
 import casadi as ca
-from more_transformations.more_casadi_transformations import Parameter, check_values, symbols
+from more_transformations.casadi.parameters import Parameter, check_values, symbols
 
 LINEAR_DAMPING_FORMS = ("submerged", "floating", "surface", "surface_blend")
 

@@ -31,7 +31,7 @@ import functools
 import casadi as ca
 
 from more_common.casadi_graph import graph_to_bytes
-from more_transformations.more_casadi_transformations import Parameter, freeze, is_unset
+from more_transformations.casadi.parameters import Parameter, freeze, is_unset
 
 
 class UnsetValues(ValueError):

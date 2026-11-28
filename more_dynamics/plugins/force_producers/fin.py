@@ -73,7 +73,7 @@ from rpp_py.context import ComponentContext
 from rpp_py.parameter_description import ParameterDescription
 from rpp_py.lifecycle import CallbackResult
 
-from more_transformations.more_casadi_transformations import check_values, freeze, unset
+from more_transformations.casadi.parameters import check_values, freeze, unset
 from more_dynamics.models.fin.flow_angle import none as flow_angle_none, small_angle
 from more_dynamics.models.fin.inflow import rigid_point, translational
 from more_dynamics.models.fin.interference import none as interference_none

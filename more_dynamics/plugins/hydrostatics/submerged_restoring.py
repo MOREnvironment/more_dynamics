@@ -55,7 +55,7 @@ from rpp_py.lifecycle import CallbackResult
 
 import casadi as ca
 
-from more_transformations.more_casadi_transformations import unset
+from more_transformations.casadi.parameters import unset
 
 from more_dynamics.models.restoring.immersed import immersed_restoring, immersed_restoring_parameters
 

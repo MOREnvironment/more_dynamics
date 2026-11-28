@@ -56,7 +56,7 @@ Date:      2026-10-26 (PT1 correction 2026-11-02)
 """
 import casadi as ca
 
-from more_transformations.more_casadi_transformations import MatrixTransforms
+from more_transformations.casadi import euler as euler_casadi
 
 PAYLOAD_TRIM_FORMS = ("weight_wrench", "lever_arm_and_heave_shift", "lever_arm_moment")
 
@@ -77,7 +77,7 @@ def payload_trim_offset(form) -> ca.Function:
     payload_mass = ca.SX.sym("payload_mass")
     payload_position = ca.SX.sym("payload_position", 3)
     gravity = ca.SX.sym("gravity")
-    weight_body = MatrixTransforms.Rzyx(eta[3:6]).T @ ca.vertcat(0.0, 0.0, payload_mass * gravity)  # (otter_legacy.m 265)
+    weight_body = euler_casadi.R_bn(eta[3], eta[4], eta[5]).T @ ca.vertcat(0.0, 0.0, payload_mass * gravity)  # (otter_legacy.m 265)
     moment = ca.cross(payload_position, weight_body)  # (otter_legacy.m 266; Smtrx(r_P) f_P)
     heave = ca.SX(0.0) if form == "lever_arm_moment" else weight_body[2]  # g_0(3): the weight; the legacy form drops it
     g0 = ca.vertcat(heave, moment[0], moment[1])  # g_0(3:5): heave, roll, pitch

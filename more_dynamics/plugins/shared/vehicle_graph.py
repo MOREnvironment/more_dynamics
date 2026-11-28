@@ -51,7 +51,7 @@ from rpp_py.context import ComponentContext
 from rpp_py.parameter_description import ParameterDescription
 
 from more_common.casadi_graph import RppCasadiGraph, graph_to_bytes
-from more_transformations.more_casadi_transformations import EulerQuaternionTransforms
+from more_transformations.casadi import quaternion as quaternion_casadi
 from more_dynamics.models.equation_of_motion import marine_craft_6dof_casadi, marine_craft_6dof_quaternion_casadi
 from more_dynamics.plugins.shared.payload_io import frozen_block, payload_name
 
@@ -198,7 +198,7 @@ class VehicleAssembly:
         states = ca.SX.sym("state", self.child_states + n_vessel)
         vessel = states[-n_vessel:]
         if quaternion:  # [p; q; nu]: the children read the position and the Euler angles of q
-            euler = ca.vertcat(*EulerQuaternionTransforms.quaternion_to_euler(vessel[3:7]))  # (Fossen 2011, eqs. 2.78-2.80, p. 33)
+            euler = ca.vertcat(*quaternion_casadi.to_euler(vessel[3:7]))  # (Fossen 2011, eqs. 2.78-2.80, p. 33)
             pose, velocity = ca.vertcat(vessel[0:3], euler), vessel[7:13]
         else:
             pose, velocity = vessel[0:6], vessel[6:12]
@@ -337,7 +337,7 @@ class VehicleAssembly:
         if self.kinematics_form == "unit_quaternion":
             x = [p.x, p.y, p.z, q.w, q.x, q.y, q.z, v.x, v.y, v.z, w.x, w.y, w.z]
         else:
-            euler = [float(a) for a in EulerQuaternionTransforms.quaternion_to_euler([q.w, q.x, q.y, q.z])]
+            euler = [float(a) for a in quaternion_casadi.to_euler([q.w, q.x, q.y, q.z])]
             x = [p.x, p.y, p.z, *euler, v.x, v.y, v.z, w.x, w.y, w.z]
         u = [value for c in command for value in c.data]
         x = self.step_vector(x, u, dt)
@@ -346,7 +346,7 @@ class VehicleAssembly:
         if self.kinematics_form == "unit_quaternion":
             quaternion, velocity = x[3:7], x[7:13]
         else:
-            quaternion, velocity = np.asarray(EulerQuaternionTransforms.euler_to_quaternion(*x[3:6])).ravel(), x[6:12]
+            quaternion, velocity = np.asarray(quaternion_casadi.from_euler(*x[3:6])).ravel(), x[6:12]
         out.pose.orientation.w, out.pose.orientation.x, out.pose.orientation.y, out.pose.orientation.z = \
             (float(a) for a in quaternion)
         out.twist.linear.x, out.twist.linear.y, out.twist.linear.z = (float(a) for a in velocity[0:3])
